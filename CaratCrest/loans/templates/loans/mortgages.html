@@ -1,0 +1,43 @@
+{% extends "loans/base.html" %}
+{% load static %}
+{% block title %}Active Mortgages | CaratCrest{% endblock %}
+{% block content %}
+<header class="topbar">
+    <div><p class="eyebrow">Loan portfolio</p><h1>Active mortgages</h1></div>
+    <a class="primary-btn" href="{% url 'dashboard' %}">＋ New mortgage</a>
+</header>
+<section class="filter-bar">
+    <form method="get" class="filter-form">
+        <label class="search-box"><span>⌕</span><input name="search" value="{{ search }}" placeholder="Search customer, ID, or article"></label>
+        <select name="material" onchange="this.form.submit()">
+            <option value="">All materials</option>
+            {% for value,label in materials %}<option value="{{ value }}" {% if selected_material == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button class="secondary-btn" type="submit">Search</button>
+    </form>
+</section>
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Customer ID</th><th>Customer</th><th>Article</th><th>Material</th><th>Weight</th><th>Loan amount</th><th>Interest</th><th>Period</th><th></th></tr></thead>
+            <tbody>
+            {% for loan in loans %}
+                <tr>
+                    <td><span class="customer-id">{{ loan.customer_id }}</span></td>
+                    <td><div class="customer"><span>{{ loan.customer_name|first }}</span><strong>{{ loan.customer_name }}</strong></div></td>
+                    <td>{{ loan.article_type }}</td>
+                    <td><span class="material-badge {{ loan.material|lower }}">{% if loan.material == "Gold" %}<img src="{% static 'loans/material-gold.svg' %}" alt="">{% elif loan.material == "Silver" %}<img src="{% static 'loans/material-silver.svg' %}" alt="">{% elif loan.material == "Platinum" %}<img src="{% static 'loans/material-platinum.svg' %}" alt="">{% endif %}{{ loan.material }}</span></td>
+                    <td>{{ loan.weight }} g</td>
+                    <td><strong>₹{{ loan.loan_amount|floatformat:2 }}</strong></td>
+                    <td>{{ loan.monthly_interest }}% / mo.</td>
+                    <td>{{ loan.loan_period }} mo.</td>
+                    <td><a class="repay-link" href="{% url 'repayment' loan.id %}">Repay</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="9"><div class="empty-state">No mortgages match this view.</div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

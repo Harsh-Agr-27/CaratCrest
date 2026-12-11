@@ -1,0 +1,40 @@
+{% extends "loans/base.html" %}
+{% load static %}
+{% block title %}Generate Bill | CaratCrest{% endblock %}
+{% block content %}
+<header class="topbar">
+    <div><p class="eyebrow">Settlement</p><h1>Generate repayment bill</h1></div>
+    <a class="secondary-btn" href="{% url 'mortgage_list' %}">← Back to mortgages</a>
+</header>
+<section class="bill-layout">
+    <article class="bill-card">
+        <header><div><p class="eyebrow">Mortgage settlement</p><h2>Repayment statement</h2></div><span class="material-badge {{ mortgage.material|lower }}">{% if mortgage.material == "Gold" %}<img src="{% static 'loans/material-gold.svg' %}" alt="">{% elif mortgage.material == "Silver" %}<img src="{% static 'loans/material-silver.svg' %}" alt="">{% elif mortgage.material == "Platinum" %}<img src="{% static 'loans/material-platinum.svg' %}" alt="">{% endif %}{{ mortgage.material }}</span></header>
+        <div class="bill-party">
+            <div><small>Customer</small><strong>{{ mortgage.customer_name }}</strong></div>
+            <div><small>Customer ID</small><strong>{{ mortgage.customer_id }}</strong></div>
+            <div><small>Issue date</small><strong>{{ mortgage.date_of_issue|date:"d M Y" }}</strong></div>
+        </div>
+        <table class="bill-table">
+            <tr><td>Article</td><td>{{ mortgage.article_type }}</td></tr>
+            <tr><td>Weight</td><td>{{ mortgage.weight }} g</td></tr>
+            <tr><td>Loan amount</td><td>₹{{ mortgage.loan_amount|floatformat:2 }}</td></tr>
+            <tr><td>Monthly interest</td><td>{{ mortgage.monthly_interest }}% per month</td></tr>
+            <tr><td>Loan period</td><td>{{ mortgage.loan_period }} months</td></tr>
+            <tr><td>Elapsed repayment period</td><td>{{ repay_period }} months</td></tr>
+        </table>
+        <div class="bill-total"><span>Total payable</span><strong>₹{{ repay_amount|floatformat:2 }}</strong></div>
+        <form method="post">
+            {% csrf_token %}
+            <button class="primary-btn full-btn" type="submit">Confirm repayment & close loan</button>
+        </form>
+    </article>
+    <aside class="summary-card">
+        <p class="eyebrow">Calculation</p>
+        <h3>Interest summary</h3>
+        <div class="summary-row"><span>Principal</span><strong>₹{{ mortgage.loan_amount|floatformat:2 }}</strong></div>
+        <div class="summary-row"><span>Elapsed months</span><strong>{{ repay_period }}</strong></div>
+        <div class="summary-row"><span>Monthly rate</span><strong>{{ mortgage.monthly_interest }}%</strong></div>
+        <p class="summary-note">Total payable = principal + (principal × monthly rate × elapsed months).</p>
+    </aside>
+</section>
+{% endblock %}

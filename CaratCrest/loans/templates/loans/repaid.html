@@ -1,0 +1,44 @@
+{% extends "loans/base.html" %}
+{% load static %}
+{% block title %}Repayment History | CaratCrest{% endblock %}
+{% block content %}
+<header class="topbar">
+    <div><p class="eyebrow">Completed loans</p><h1>Repayment history</h1></div>
+</header>
+<section class="filter-bar">
+    <form method="get" class="filter-form">
+        <label class="search-box"><span>⌕</span><input name="search" value="{{ search }}" placeholder="Search name or customer ID"></label>
+        <button class="secondary-btn" type="submit">Search</button>
+    </form>
+</section>
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Customer ID</th><th>Customer</th><th>Material</th><th>Article</th><th>Issue date</th><th>Repay date</th><th>Period</th><th>Paid amount</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for loan in loans %}
+                <tr>
+                    <td><span class="customer-id">{{ loan.customer_id }}</span></td>
+                    <td><div class="customer"><span>{{ loan.customer_name|first }}</span><strong>{{ loan.customer_name }}</strong></div></td>
+                    <td><span class="material-badge {{ loan.material|lower }}">{% if loan.material == "Gold" %}<img src="{% static 'loans/material-gold.svg' %}" alt="">{% elif loan.material == "Silver" %}<img src="{% static 'loans/material-silver.svg' %}" alt="">{% elif loan.material == "Platinum" %}<img src="{% static 'loans/material-platinum.svg' %}" alt="">{% endif %}{{ loan.material }}</span></td>
+                    <td>{{ loan.article_type }}</td>
+                    <td>{{ loan.date_of_issue|date:"d M Y" }}</td>
+                    <td>{{ loan.date_of_repay|date:"d M Y" }}</td>
+                    <td>{{ loan.repay_period }} mo.</td>
+                    <td><strong>₹{{ loan.repay_amount|floatformat:2 }}</strong></td>
+                    <td>
+                        <form class="delete-form" method="post" action="{% url 'delete_repaid_loan' loan.id %}" data-confirm-delete>
+                            {% csrf_token %}
+                            <input type="hidden" name="search" value="{{ search }}">
+                            <button class="delete-btn" type="submit" aria-label="Delete {{ loan.customer_name }} repayment record">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="9"><div class="empty-state">No repayments have been recorded.</div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
