@@ -11,6 +11,8 @@ import os
 
 from django.core.wsgi import get_wsgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'CaratCrest.settings')
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "CaratCrest.settings")
 
 application = get_wsgi_application()
+# Vercel's Python runtime looks for `app` by convention.
+app = application
