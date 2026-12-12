@@ -156,8 +156,19 @@ if DATABASE_URL:
     ):
         DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
         DATABASES["default"]["CONN_MAX_AGE"] = 0
+
+    # NOTE: on Vercel, DATABASE_URL must use Supabase's shared pooler
+    # (aws-<n>-<region>.pooler.supabase.com) because Vercel has no IPv6 egress
+    # and db.<ref>.supabase.co only resolves to IPv6 (ENETUNREACH).
 else:
-    DATABASE_ENGINE = os.getenv("DATABASE_ENGINE", "postgresql").strip().lower()
+    # Legacy/local fallback. Accept DB_ENGINE (documented in README) as well as
+    # DATABASE_ENGINE. With no env vars at all this yields SQLite, which is what
+    # README and the committed db.sqlite3 describe as the default.
+    DATABASE_ENGINE = (
+        os.getenv("DB_ENGINE") or os.getenv("DATABASE_ENGINE") or ""
+    ).strip().lower()
+    if not DATABASE_ENGINE:
+        DATABASE_ENGINE = "postgresql" if os.getenv("DB_HOST") or os.getenv("DB_NAME") else "sqlite"
 
     if DATABASE_ENGINE == "postgresql":
         DATABASES = {
@@ -186,8 +197,13 @@ else:
             }
         }
     else:
-        raise ValueError("DB_ENGINE must be either 'sqlite' or 'postgresql'.")
+        raise ValueError(
+            f"DB_ENGINE/DATABASE_ENGINE must be 'sqlite' or 'postgresql', got {DATABASE_ENGINE!r}."
+        )
 
+
+# Primary keys in existing migrations are BigAutoField.
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators

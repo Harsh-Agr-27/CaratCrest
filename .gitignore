@@ -1,0 +1,22 @@
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+*.cpython-*
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Local databases (never commit real data)
+*.sqlite3
+*.sqlite3-journal
+
+# collectstatic output (Vercel runs it during the build)
+CaratCrest/staticfiles/
+staticfiles/
+
+# Editor / OS noise
+.DS_Store
+.idea/
+.vscode/
